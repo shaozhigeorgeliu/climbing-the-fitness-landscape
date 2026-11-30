@@ -190,6 +190,9 @@
     if(phase==='traitReaction'||phase==='attackReaction')reactionActions(p,add);
     if(phase==='play') playActions(p,v,add);
     if(phase==='exchange'){
+      if(s.remaining===2)add('Cancel exchange','Exchange controls','Return to card play and keep both cards.',()=>{
+        s.remaining=0;s.exchanged=false;s.phase='play';
+      },-100);
       p.hand.forEach((c,i)=>add(c.name,'Exchange','Discard this card. '+s.remaining+' still needed.',()=>{
         s.deck.push(p.hand.splice(i,1)[0]); if(!--s.remaining){draw(p,1);s.phase='play';}
       },-c.points||0,c));
