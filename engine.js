@@ -132,9 +132,9 @@
   function actions(){
     if(!s||s.ended)return [];
     const a=[], p=actor(), v=values(p), phase=s.phase;
-    function add(label,group,detail,fn,priority=0,card=null){
+    function add(label,group,detail,fn,priority=0,card=null,switchWarning=null){
       const active=s.active,round=s.round,version=s.revision||0;
-      a.push({label,group,detail,priority,card,run(){
+      a.push({label,group,detail,priority,card,switchWarning,run(){
         if(s.phase!==phase||s.active!==active||s.round!==round||(s.revision||0)!==version)return;
         s.revision=version+1;fn();revealLandscape();
       }});
@@ -322,16 +322,25 @@
       const type=kind(c);
       const remove=()=>p.hand.splice(i,1)[0];
       if(type==='trait'){
-        for(const replace of [-1,...p.traits.map((_,j)=>j)]){
-          if((replace<0&&p.traits.length>=5)||!compatible(p,c,replace))continue;
-          const old=p.traits[replace];
-          add(old?'Replace '+old.card.name+' with '+c.name:'Play '+c.name,'Play Trait',c.text,()=>{
-            remove();if(old)discardTrait(p,replace);
+        const switching=!compatible(p,c);
+        const indices=p.traits.map((_,j)=>j);
+        const choices=switching?[indices.filter(j=>p.traits[j].card.lineage!=='Root' && p.traits[j].card.lineage!==c.lineage)]:indices.map(j=>[j]);
+        if(!switching && p.traits.length<5)choices.unshift([]);
+        for(const replaced of choices){
+          const lost=replaced.map(j=>p.traits[j]);
+          const names=lost.map(t=>t.card.name+(t.allele?' (with '+t.allele.name+')':'')).join(', ');
+          const warning=switching?'Switch from '+lineage(p)+' to '+c.lineage+'? Discard '+names+' to play '+c.name+'.':null;
+          const label=switching?'Switch to '+c.lineage+' and play '+c.name:lost.length?'Replace '+names+' with '+c.name:'Play '+c.name;
+          const score=lost.length?(c.points-lost.reduce((sum,t)=>sum+t.card.points+(t.allele?.points||0),0))*.7-.6:11+(c.active==='peek'?5:0)+(c.passive==='tolerance'?2:0);
+          add(label,'Play Trait',c.text,()=>{
+            remove();
+            for(const j of replaced.slice().reverse())discardTrait(p,j);
+            if(switching)say(p.name+' switched to '+c.lineage+' and discarded '+names+'.');
             p.traits.push({card:c,allele:null,level:0,used:false});say(p.name+' played '+c.name+'.');
             const slot=p.traits.length-1;
             const responder=s.players.findIndex(q=>q!==p&&q.pop&&q.hand.some(k=>k.effect==='substitute')&&q.hand.some(k=>kind(k)==='trait'&&compatible(p,k,slot)));
             if(responder>=0){s.pending={owner:s.active,slot};s.active=responder;s.phase='traitReaction';}
-          },old?(c.points-old.card.points-(old.allele?.points||0))*.7-.6:11+(c.active==='peek'?5:0)+(c.passive==='tolerance'?2:0),c);
+          },score,c,warning);
         }
       }else if(type==='allele'){
         p.traits.forEach(t=>{

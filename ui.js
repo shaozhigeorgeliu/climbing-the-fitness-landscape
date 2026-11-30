@@ -2,7 +2,7 @@ const el=id=>document.getElementById(id);
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tab='hand',timer,painted=-1;
 function modal(html){el('dialogBody').innerHTML=html;el('dialog').showModal()}
-el('rules').onclick=()=>modal('<h2>How to play</h2><p>You control one population. Three computer opponents take their own turns. Each player starts with one Trait and one Allele in hand. Survive 15 rounds and finish with the most points from Traits, Alleles, and your secret Objective.</p><ol><li><b>Landscape.</b> The event shifts shared optima. Your fitness values start at 5. Roll one d6 per point of mismatch after defenses. Apply the full roll in every era. Forecast abilities privately show the next card before you choose an axis to adjust. Dice on the upcoming card are rolled at reveal.</li><li><b>Selection.</b> Adjust eligible Alleles toward an optimum. Each matching axis earns a card.</li><li><b>Adapt.</b> Select a hand card, choose its host or effect if needed, then press Play below your cards. Play any number of cards. Use each Trait once per round. Keep up to five Traits, one Allele per Trait. Root Traits work with any lineage.</li><li><b>Drift.</b> Draw one card per full ten points below 100 population size, then choose that many discards from hand or gene pool. Trim your hand to seven.</li><li><b>Growth.</b> Add your Fecundity, up to population size 100. At zero, a population is extinct.</li></ol><p>At the end of round five, choose one of your two Objectives. At game end, score only the highest tier you meet on your chosen card: 0, 2, 4, or 6 points.</p>');
+el('rules').onclick=()=>modal('<h2>How to play</h2><p>You control one population. Three computer opponents take their own turns. Each player starts with one Trait and one Allele in hand. Survive 15 rounds and finish with the most points from Traits, Alleles, and your secret Objective.</p><ol><li><b>Landscape.</b> The event shifts shared optima. Your fitness values start at 5. Roll one d6 per point of mismatch after defenses. Apply the full roll in every era. Forecast abilities privately show the next card before you choose an axis to adjust. Dice on the upcoming card are rolled at reveal.</li><li><b>Selection.</b> Adjust eligible Alleles toward an optimum. Each matching axis earns a card.</li><li><b>Adapt.</b> Select a hand card, choose its host or effect if needed, then press Play below your cards. Play any number of cards. Use each Trait once per round. Keep up to five Traits, one Allele per Trait. At five, choose a Trait to replace. Switching between Plant and Animal discards your old lineage Traits and their attached Alleles. You keep your Root Traits. Root Traits work with any lineage.</li><li><b>Drift.</b> Draw one card per full ten points below 100 population size, then choose that many discards from hand or gene pool. Trim your hand to seven.</li><li><b>Growth.</b> Add your Fecundity, up to population size 100. At zero, a population is extinct.</li></ol><p>At the end of round five, choose one of your two Objectives. At game end, score only the highest tier you meet on your chosen card: 0, 2, 4, or 6 points.</p>');
 el('restart').onclick=()=>{modal('<h2>Start a new game?</h2><p>This replaces the game saved in this browser.</p><button id="confirm" class="primary">Deal new game</button>');el('confirm').onclick=()=>{el('dialog').close();Game.newGame();tab='hand';render()}};
 el('handTab').onclick=()=>{tab='hand';render()};el('geneTab').onclick=()=>{tab='gene';render()};
 function asCard(c){return typeof c==='string'?Cards.byId[c]:c}
@@ -58,7 +58,14 @@ function cardControls(actions,s,p){
       opts.forEach((a,i)=>select.add(new Option(a.label,i)));bar.append(select);
     }
     button.textContent='Play '+opts[0].card.name;
-    button.onclick=()=>{opts[opts.length>1?select.selectedIndex:0].run();render()};
+    button.onclick=()=>{
+      const move=opts[opts.length>1?select.selectedIndex:0];
+      if(move.switchWarning){
+        modal('<h2>Switch lineage?</h2><p>'+safe(move.switchWarning)+'</p><button id="stayLineage" autofocus>Keep current lineage</button> <button class="primary" id="changeLineage">Discard and switch</button>');
+        el('stayLineage').onclick=()=>el('dialog').close();
+        el('changeLineage').onclick=()=>{el('dialog').close();move.run();render()};
+      }else{move.run();render()}
+    };
   }else{
     const needed=Math.min(byId.size,s.phase==='trim'?p.hand.length-7:s.remaining);
     caption.textContent=expanded.size+' of '+needed+' selected · '+[...expanded].map(id=>byId.get(id)?.name).filter(Boolean).join(', ');
