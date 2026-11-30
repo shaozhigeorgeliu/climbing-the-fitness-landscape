@@ -83,7 +83,7 @@
   const specialAlleles = {
     tolerance: "Attach to any Trait. Remove 1 extra mismatch die on its primary axis.",
     amplify: "Attach to a predation or parasitism Trait. Double the predation roll or the number of cards earned after the Immunity check, up to the resources available.",
-    growth: "Attach to any Trait. Gain 1 extra population size during reproduction."
+    growth: "Attach to any Trait. Gain 2 extra population size during reproduction."
   };
   alleles.forEach(([name, axis, effect], index) => {
     const text = specialAlleles[effect] || "Attach to a " + axes[axis] + " Trait. " +

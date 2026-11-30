@@ -79,7 +79,7 @@
   function nextTurn(){s.turnIndex++;enterTurn();}
   function newGame() {
     const base=shuffle(Cards.main||Cards.deck), objectives=shuffle(Cards.objectives);
-    s={version:17,players:[],active:0,round:0,phase:'',peak:Array(6).fill(5),deck:base,log:[],first:die(4)-1,ended:false,results:[],schedule:[]};
+    s={version:18,players:[],active:0,round:0,phase:'',peak:Array(6).fill(5),deck:base,log:[],first:die(4)-1,ended:false,results:[],schedule:[]};
     for(const name of ['You','Fern','Atlas','Moss']){
       const p={name,pop:50,offset:Array(6).fill(0),hand:[],traits:[],objectives:objectives.splice(0,2),chosen:null};
       s.players.push(p);
@@ -122,7 +122,7 @@
     s.phase=p.hand.length>7?'trim':'growth';
   }
   function grow(){
-    const p=actor(), bonus=p.traits.reduce((n,t)=>n+2*Number(t.card.passive==='growth')+Number(t.allele?.effect==='growth')+2*Number(t.card.passive==='nesting'&&values(p)[2]>=6),0);
+    const p=actor(), bonus=p.traits.reduce((n,t)=>n+2*Number(t.card.passive==='growth')+2*Number(t.allele?.effect==='growth')+2*Number(t.card.passive==='nesting'&&values(p)[2]>=6),0);
     const old=p.pop;change(p,values(p)[2]+bonus);say(p.name+' grew by '+(p.pop-old)+' to '+p.pop+'.');nextTurn();
   }
   function compatible(p,c,skip=-1){
@@ -397,5 +397,5 @@
     move.run();return true;
   }
   window.Game={axes,newGame,actions,botStep,values,lineage,publicForecast,get state(){return s;},
-    save:()=>JSON.stringify(s),restore(raw){try{const d=JSON.parse(raw);if(![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].includes(d?.version)||d.players?.length!==4||d.schedule?.length!==15)return false;if(d.version<17){const update=c=>Cards.byId[c.id||c]||c;d.deck=d.deck.map(update);if(d.offer)d.offer=d.offer.map(update);for(const p of d.players){p.objectives=p.objectives.map(update);if(p.chosen)p.chosen=update(p.chosen);p.hand=p.hand.map(update);for(const t of p.traits){t.card=update(t.card);if(t.allele)t.allele=update(t.allele);}}d.version=17;delete d.classic;}s=d;revealLandscape();return true;}catch{return false;}}};
+    save:()=>JSON.stringify(s),restore(raw){try{const d=JSON.parse(raw);if(![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].includes(d?.version)||d.players?.length!==4||d.schedule?.length!==15)return false;if(d.version<18){const update=c=>Cards.byId[c.id||c]||c;d.deck=d.deck.map(update);if(d.offer)d.offer=d.offer.map(update);for(const p of d.players){p.objectives=p.objectives.map(update);if(p.chosen)p.chosen=update(p.chosen);p.hand=p.hand.map(update);for(const t of p.traits){t.card=update(t.card);if(t.allele)t.allele=update(t.allele);}}d.version=18;delete d.classic;}s=d;revealLandscape();return true;}catch{return false;}}};
 })();
